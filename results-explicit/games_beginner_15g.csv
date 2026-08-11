@@ -1,0 +1,16 @@
+BLUNDER,FLAG_CORRECT,FLAG_WRONG,GUESS_AVOIDABLE,INVALID,SAFE_PROVEN,avoidable_loss,cells_cleared,completion_tokens,determined_move_rate,invalid_rate,model,moves,no_tool_rate,result,retries,seconds,seed,strongest_tool_unused_rate,tier,tool_calls,tool_counts
+,2,241,,,,False,59,6575,,0.0,llama3.2:3b,243,0.9959,abandoned,0,597.07,0,1.0,2,1,{'list_frontier': 1}
+1,,,,,,True,62,142,0.0,0.0,llama3.2:3b,1,0.0,lost,2,17.75,1,1.0,2,3,"{'list_frontier': 2, 'describe_cell': 1}"
+,,,,4,,False,54,760,,1.0,llama3.2:3b,4,0.0,stuck,12,100.11,2,1.0,2,16,"{'list_frontier': 11, 'describe_cell': 5}"
+,1,2,,,1,True,55,128,1.0,0.0,llama3.2:3b,4,0.5,lost,0,15.52,3,1.0,2,2,{'list_frontier': 2}
+,,,,4,1,False,42,756,1.0,0.8,llama3.2:3b,5,0.0,stuck,12,95.83,4,0.8,2,18,"{'list_frontier': 14, 'solve_deterministic': 1, 'describe_cell': 3}"
+,,,1,2,,True,57,437,0.0,0.6667,llama3.2:3b,3,0.0,lost,8,55.2,5,1.0,2,7,"{'describe_cell': 2, 'list_frontier': 5}"
+,1,240,,,2,False,48,9714,1.0,0.0,llama3.2:3b,243,0.0,abandoned,5,1295.12,6,0.9959,2,249,"{'list_frontier': 247, 'solve_deterministic': 1, 'describe_cell': 1}"
+,,1,,4,,False,56,782,,0.8,llama3.2:3b,5,0.0,stuck,12,103.33,7,1.0,2,17,"{'list_frontier': 14, 'describe_cell': 3}"
+,,1,1,1,1,True,25,350,0.5,0.25,llama3.2:3b,4,0.0,lost,4,45.16,8,0.75,2,9,"{'list_frontier': 8, 'solve_deterministic': 1}"
+,,,1,,,True,42,148,0.0,0.0,llama3.2:3b,1,0.0,lost,2,20.5,9,1.0,2,3,"{'list_frontier': 2, 'describe_cell': 1}"
+1,,,,,,True,52,43,0.0,0.0,llama3.2:3b,1,0.0,lost,0,5.35,10,1.0,2,1,{'list_frontier': 1}
+1,1,,,,,True,67,82,0.0,0.0,llama3.2:3b,2,0.0,lost,0,10.64,11,1.0,2,2,{'list_frontier': 2}
+1,1,1,1,1,2,True,59,774,0.5,0.1429,llama3.2:3b,7,0.0,lost,10,109.44,12,0.5714,2,19,"{'list_frontier': 15, 'solve_deterministic': 3, 'describe_cell': 1}"
+1,1,,,1,,True,45,470,0.0,0.3333,llama3.2:3b,3,0.0,lost,7,57.87,13,1.0,2,12,{'list_frontier': 12}
+,,,,4,,False,36,637,,1.0,llama3.2:3b,4,0.0,stuck,12,86.17,14,1.0,2,13,"{'list_frontier': 9, 'describe_cell': 4}"

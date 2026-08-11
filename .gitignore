@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- project-specific ---
+
+# Claude Code local session config, machine-specific
+.claude/settings.local.json
+
+# stream.py --log recordings and benchmark.py --resume checkpoints:
+# generated at run time, not source or a curated result set
+*.jsonl

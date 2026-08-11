@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minesweeper</title>
+<style>
+/* Classic chrome on purpose. This is the app the audience recognizes, and it
+   has to read as a real program next to the dark instrumentation dashboard.
+   The bevels are the Win95 two-tone borders, not box-shadow approximations. */
+:root{
+  --face:#C0C0C0; --hi:#FFFFFF; --lo:#808080; --dark:#000000;
+  --n1:#0000FF; --n2:#008000; --n3:#FF0000; --n4:#000080;
+  --n5:#800000; --n6:#008080; --n7:#000000; --n8:#808080;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#008080;
+  display:grid;place-items:center;min-height:100vh;
+  font-family:'Segoe UI',Tahoma,sans-serif;
+  -webkit-user-select:none;user-select:none;
+}
+.window{background:var(--face);border:3px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);padding:6px}
+.titlebar{
+  background:linear-gradient(90deg,#000080,#1084D0);color:#fff;
+  font-size:13px;font-weight:700;padding:3px 6px;margin-bottom:6px;
+  display:flex;align-items:center;gap:6px;
+}
+.titlebar .btns{margin-left:auto;display:flex;gap:2px}
+.titlebar .btns span{
+  width:16px;height:14px;background:var(--face);color:#000;
+  border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);
+  font-size:9px;display:grid;place-items:center;font-weight:700;
+}
+.menu{font-size:12px;padding:2px 4px 6px;display:flex;gap:14px;color:#000}
+.menu u{text-decoration:underline}
+.panel{
+  border:3px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);
+  padding:5px 6px;display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:6px;
+}
+.led{
+  background:#000;color:#FF0000;font-family:'Courier New',monospace;
+  font-size:26px;font-weight:700;letter-spacing:1px;padding:1px 4px;
+  border:1px solid var(--lo);line-height:1.05;
+}
+#face{
+  width:32px;height:32px;background:var(--face);font-size:19px;
+  border:3px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);
+  display:grid;place-items:center;cursor:pointer;
+}
+#face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+#grid{
+  border:3px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);
+  display:grid;background:var(--lo);gap:0;
+}
+.c{
+  width:26px;height:26px;display:grid;place-items:center;
+  font-family:'Courier New',monospace;font-weight:700;font-size:16px;
+  background:var(--face);
+  border:3px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);
+  cursor:pointer;
+}
+.c.rev{border:1px solid var(--lo);background:var(--face)}
+.c.rev.boom{background:#FF0000}
+.c.f{color:#FF0000}
+.c.n1{color:var(--n1)} .c.n2{color:var(--n2)} .c.n3{color:var(--n3)}
+.c.n4{color:var(--n4)} .c.n5{color:var(--n5)} .c.n6{color:var(--n6)}
+.c.n7{color:var(--n7)} .c.n8{color:var(--n8)}
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar">
+    <span>Minesweeper</span>
+    <span class="btns"><span>_</span><span>□</span><span>×</span></span>
+  </div>
+  <div class="menu"><span><u>G</u>ame</span><span><u>H</u>elp</span></div>
+  <div class="panel">
+    <div class="led" id="mines">010</div>
+    <div id="face">🙂</div>
+    <div class="led" id="timer">000</div>
+  </div>
+  <div id="grid"></div>
+</div>
+
+<script>
+/* The mine layout is injected by the harness before the first click, so a
+   given seed produces the identical board here and in the Python engine.
+   Without that, driving a real app would cost reproducibility, and the
+   benchmark depends on every model seeing the same board. */
+const S = {
+  w: 9, h: 9, total: 10,
+  mines: new Set(),
+  state: new Map(),      // "x,y" -> 'hidden' | 'revealed' | 'flagged'
+  status: 'playing',
+  placed: false,
+  boom: null,
+  t0: null, timer: 0,
+};
+
+const key = (x,y) => x+','+y;
+const params = new URLSearchParams(location.search);
+S.w = +(params.get('w') || 9);
+S.h = +(params.get('h') || 9);
+S.total = +(params.get('m') || 10);
+const SCALE = +(params.get('scale') || 1);
+if(SCALE !== 1){
+  const px = Math.round(26 * SCALE);
+  const css = document.createElement('style');
+  css.textContent = `.c{width:${px}px;height:${px}px;font-size:${Math.round(16*SCALE)}px}`
+    + `.led{font-size:${Math.round(26*SCALE)}px}`
+    + `#face{width:${Math.round(32*SCALE)}px;height:${Math.round(32*SCALE)}px;font-size:${Math.round(19*SCALE)}px}`
+    + `.titlebar{font-size:${Math.round(13*SCALE)}px}.menu{font-size:${Math.round(12*SCALE)}px}`;
+  document.head.appendChild(css);
+}
+
+function neighbors(x,y){
+  const out = [];
+  for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+    if(!dx && !dy) continue;
+    const nx=x+dx, ny=y+dy;
+    if(nx>=0 && nx<S.w && ny>=0 && ny<S.h) out.push([nx,ny]);
+  }
+  return out;
+}
+function adj(x,y){ return neighbors(x,y).filter(([a,b])=>S.mines.has(key(a,b))).length; }
+function flagsUsed(){ let n=0; S.state.forEach(v=>{ if(v==='flagged') n++; }); return n; }
+
+function build(){
+  const g = document.getElementById('grid');
+  g.innerHTML = '';
+  g.style.gridTemplateColumns = `repeat(${S.w}, ${Math.round(26*SCALE)}px)`;
+  S.state.clear();
+  for(let y=0;y<S.h;y++) for(let x=0;x<S.w;x++){
+    S.state.set(key(x,y),'hidden');
+    const c = document.createElement('div');
+    c.className='c'; c.dataset.x=x; c.dataset.y=y;
+    c.addEventListener('mousedown', e=>{
+      e.preventDefault();
+      if(e.button===2) toggleFlag(x,y); else reveal(x,y);
+    });
+    c.addEventListener('contextmenu', e=>e.preventDefault());
+    g.appendChild(c);
+  }
+  paint();
+}
+
+function placeMines(fx,fy){
+  const excl = new Set([key(fx,fy), ...neighbors(fx,fy).map(([a,b])=>key(a,b))]);
+  const pool = [];
+  for(let y=0;y<S.h;y++) for(let x=0;x<S.w;x++) if(!excl.has(key(x,y))) pool.push(key(x,y));
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  S.mines = new Set(pool.slice(0,S.total));
+  S.placed = true;
+}
+
+function reveal(x,y){
+  if(S.status!=='playing') return;
+  const k = key(x,y);
+  if(S.state.get(k)!=='hidden') return;
+  if(!S.placed) placeMines(x,y);
+  if(S.t0===null) S.t0 = Date.now();
+  if(S.mines.has(k)){
+    S.state.set(k,'revealed'); S.boom=k; S.status='lost';
+    S.mines.forEach(m=>{ if(S.state.get(m)==='hidden') S.state.set(m,'revealed'); });
+    paint(); return;
+  }
+  const stack=[[x,y]];
+  while(stack.length){
+    const [cx,cy]=stack.pop(), ck=key(cx,cy);
+    if(S.state.get(ck)!=='hidden') continue;
+    S.state.set(ck,'revealed');
+    if(adj(cx,cy)===0) neighbors(cx,cy).forEach(([a,b])=>{
+      if(S.state.get(key(a,b))==='hidden') stack.push([a,b]);
+    });
+  }
+  checkWin(); paint();
+}
+
+function toggleFlag(x,y){
+  if(S.status!=='playing') return;
+  const k=key(x,y), v=S.state.get(k);
+  if(v==='revealed') return;
+  S.state.set(k, v==='flagged' ? 'hidden' : 'flagged');
+  checkWin(); paint();
+}
+
+function checkWin(){
+  let unrevealed=0;
+  S.state.forEach(v=>{ if(v!=='revealed') unrevealed++; });
+  if(unrevealed===S.total){
+    let allMines=true;
+    S.state.forEach((v,k)=>{ if(v!=='revealed' && !S.mines.has(k)) allMines=false; });
+    if(allMines) S.status='won';
+  }
+}
+
+function paint(){
+  document.querySelectorAll('.c').forEach(c=>{
+    const x=+c.dataset.x, y=+c.dataset.y, k=key(x,y), v=S.state.get(k);
+    c.className='c'; c.textContent='';
+    if(v==='flagged'){ c.classList.add('f'); c.textContent='⚑'; return; }
+    if(v!=='revealed') return;
+    c.classList.add('rev');
+    if(S.mines.has(k)){
+      c.textContent='✱';
+      if(k===S.boom) c.classList.add('boom');
+      return;
+    }
+    const n=adj(x,y);
+    if(n>0){ c.classList.add('n'+n); c.textContent=n; }
+  });
+  const left = S.total - flagsUsed();
+  const pad = v => (v<0?'-':'') + String(Math.min(999,Math.abs(v))).padStart(3,'0').slice(-3);
+  document.getElementById('mines').textContent = pad(left);
+  document.getElementById('timer').textContent = pad(S.timer);
+  document.getElementById('face').textContent =
+    S.status==='lost' ? '😵' : S.status==='won' ? '😎' : '🙂';
+}
+
+setInterval(()=>{
+  if(S.status==='playing' && S.t0!==null){ S.timer = Math.floor((Date.now()-S.t0)/1000); paint(); }
+}, 500);
+
+document.getElementById('face').addEventListener('click', ()=>window.MS.reset());
+
+/* Control surface for the harness. Reading happens here rather than through
+   pixel matching, so a misread number can never be mistaken for a model
+   mistake. The clicks are still real mouse events on real elements. */
+window.MS = {
+  setMines(list){
+    S.mines = new Set(list.map(([x,y])=>key(x,y)));
+    S.total = list.length;
+    S.placed = true;
+    paint();
+  },
+  reset(opts){
+    opts = opts || {};
+    S.w = opts.w || S.w; S.h = opts.h || S.h; S.total = opts.m || S.total;
+    S.mines = new Set(); S.placed=false; S.status='playing';
+    S.boom=null; S.t0=null; S.timer=0;
+    build();
+  },
+  state(){
+    const cells=[];
+    for(let y=0;y<S.h;y++) for(let x=0;x<S.w;x++){
+      const k=key(x,y), v=S.state.get(k);
+      cells.push({
+        x, y, s:v,
+        n: v==='revealed' && !S.mines.has(k) ? adj(x,y) : null,
+        mine: v==='revealed' && S.mines.has(k),
+      });
+    }
+    return {
+      w:S.w, h:S.h, total:S.total, status:S.status,
+      flags:flagsUsed(), boom:S.boom, cells,
+    };
+  },
+};
+
+build();
+</script>
+</body>
+</html>

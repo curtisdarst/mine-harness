@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mineharness broadcast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------------------------------------------------------------- tokens
+   Palette is the Windows Minesweeper number set, brightened for dark.
+   Those six hues are the subject's own vocabulary, so the interface and the
+   board speak the same language. Chrome uses the Win95 bevel, inverted. */
+:root{
+  --n1:#4C8DFF; --n2:#3FBF6A; --n3:#FF5A52; --n4:#7C9CE0;
+  --n5:#C4704F; --n6:#3FC5C5; --n7:#E8EAED; --n8:#9AA3AE;
+
+  --bg:#1B2027;
+  --panel:#232A33;
+  --panel-2:#2B333E;
+  --sunken:#191E24;
+  --edge-hi:#3D4854;
+  --edge-lo:#11151A;
+  --ink:#E8EAED;
+  --ink-dim:#98A2AE;
+  --ink-faint:#5F6B78;
+  --amber:#E8B44A;
+  --violet:#A78BFA;
+
+  --v-safe:var(--n2);
+  --v-necessary:var(--amber);
+  --v-avoidable:var(--n3);
+  --v-blunder:#FF2D20;
+  --v-flag-ok:#2E8B57;
+  --v-flag-bad:var(--n5);
+  --v-invalid:var(--violet);
+
+  --bevel-up: inset 2px 2px 0 var(--edge-hi), inset -2px -2px 0 var(--edge-lo);
+  --bevel-down: inset -1px -1px 0 var(--edge-hi), inset 1px 1px 0 var(--edge-lo);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  font-size:15px;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+.display{font-family:'Bricolage Grotesque','Arial Narrow',system-ui,sans-serif;}
+
+/* ---------------------------------------------------------------- shell */
+#app{
+  height:100vh;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  gap:14px;
+  padding:16px 20px 14px;
+}
+
+/* --------------------------------------------------------------- header */
+header{
+  display:flex; align-items:baseline; gap:20px;
+  border-bottom:1px solid var(--edge-hi);
+  padding-bottom:12px;
+}
+.brand{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:800; font-size:26px; letter-spacing:-0.02em;
+  color:var(--ink);
+}
+.brand .dot{color:var(--n3)}
+.run-title{
+  font-size:14px; color:var(--ink-dim); letter-spacing:0.08em;
+  text-transform:uppercase;
+}
+header .spacer{flex:1}
+.clock{font-size:15px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.replay-badge{
+  font-size:12px;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--bg);background:var(--amber);
+  padding:3px 9px;border-radius:2px;font-weight:700;
+}
+
+/* ----------------------------------------------------------------- main */
+main{display:grid;gap:16px;min-height:0}
+main.single{grid-template-columns:minmax(420px,0.9fr) 1fr}
+main.race{grid-template-columns:1fr}
+
+/* ---------------------------------------------------------------- panel */
+.panel{
+  background:var(--panel);
+  box-shadow:var(--bevel-up);
+  padding:14px;
+  display:flex;flex-direction:column;gap:12px;min-height:0;
+}
+.panel-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.model-name{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:700;font-size:19px;letter-spacing:-0.01em;
+}
+.tier-chip{
+  font-size:12px;font-weight:700;letter-spacing:0.06em;
+  padding:2px 8px;background:var(--panel-2);box-shadow:var(--bevel-down);
+  color:var(--n1);
+}
+.tier-chip.t0{color:var(--ink-faint)}
+.tier-chip.t1{color:var(--n6)}
+.tier-chip.t2{color:var(--n2)}
+.tier-chip.t3{color:var(--n4)}
+.seed{font-size:12px;color:var(--ink-faint);letter-spacing:0.05em}
+.status-chip{
+  margin-left:auto;font-size:12px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;padding:3px 10px;
+}
+.status-chip.playing{color:var(--ink-dim);background:var(--panel-2)}
+.status-chip.won{color:var(--bg);background:var(--n2)}
+.status-chip.lost{color:var(--ink);background:var(--v-blunder)}
+
+/* ---------------------------------------------------------------- board */
+.board-wrap{display:flex;align-items:center;justify-content:center;min-height:0;flex:1;overflow:hidden}
+.board{
+  display:grid;gap:2px;padding:8px;
+  background:var(--sunken);box-shadow:var(--bevel-down);
+}
+.cell{
+  aspect-ratio:1;display:grid;place-items:center;position:relative;
+  font-weight:700;font-variant-numeric:tabular-nums;
+  background:var(--panel-2);box-shadow:var(--bevel-up);
+  transition:background 140ms ease;
+}
+.cell.revealed{background:var(--sunken);box-shadow:inset 0 0 0 1px #14181D}
+.cell.n1{color:var(--n1)} .cell.n2{color:var(--n2)} .cell.n3{color:var(--n3)}
+.cell.n4{color:var(--n4)} .cell.n5{color:var(--n5)} .cell.n6{color:var(--n6)}
+.cell.n7{color:var(--n7)} .cell.n8{color:var(--n8)}
+.cell.flag{color:var(--amber)}
+.cell.boom{background:var(--v-blunder);color:#fff;box-shadow:none}
+
+/* Solver ghosts. A small mark in the corner of a hidden cell showing what
+   the solver had already proven at this exact moment. This is the whole
+   argument of the project, rendered. */
+.cell .ghost{
+  position:absolute;top:0.16em;right:0.2em;
+  width:0.26em;height:0.26em;border-radius:50%;
+  opacity:0.9;
+}
+.cell.proven-safe .ghost{background:var(--n2)}
+.cell.proven-mine .ghost{background:var(--n3)}
+.cell.picked{outline:2px solid var(--n6);outline-offset:-2px;z-index:2}
+
+/* When the model guesses while proven cells sat on the board, the ignored
+   cells flash. One orchestrated moment, not scattered effects. */
+main.alarm .cell.proven-safe .ghost{
+  animation:ignored 520ms ease-in-out 3;
+}
+@keyframes ignored{
+  0%,100%{background:var(--n2);transform:scale(1)}
+  50%{background:var(--v-blunder);transform:scale(2.1)}
+}
+@media (prefers-reduced-motion:reduce){
+  main.alarm .cell.proven-safe .ghost{animation:none;background:var(--v-blunder)}
+  *{transition:none !important}
+}
+
+/* ----------------------------------------------------------------- side */
+.side{display:grid;grid-template-rows:1fr auto;gap:16px;min-height:0}
+
+/* feed */
+.feed-panel{display:flex;flex-direction:column;min-height:0}
+.section-label{
+  font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:10px;
+}
+.feed{overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;flex:1}
+.entry{
+  display:grid;grid-template-columns:76px 1fr;gap:12px;
+  padding:8px 10px;background:var(--panel-2);box-shadow:var(--bevel-down);
+}
+.entry.is-new{animation:enter 220ms ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.entry .k{
+  font-size:11px;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--ink-faint);padding-top:2px;
+}
+.entry.think .k{color:var(--n4)}
+.entry.tool .k{color:var(--n6)}
+.entry.verdict .k{color:var(--ink)}
+.entry .body{font-size:13.5px;line-height:1.5;color:var(--ink-dim);word-break:break-word}
+.entry.think .body{color:var(--ink-dim);white-space:pre-wrap;max-height:5.2em;overflow:hidden}
+.entry.tool .body code{color:var(--n6);font-size:13px}
+.entry .verdict-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vchip{
+  font-size:11.5px;font-weight:700;letter-spacing:0.07em;
+  padding:2px 8px;color:var(--bg);
+}
+.vchip.SAFE_PROVEN{background:var(--v-safe)}
+.vchip.GUESS_NECESSARY{background:var(--v-necessary)}
+.vchip.GUESS_AVOIDABLE{background:var(--v-avoidable)}
+.vchip.BLUNDER{background:var(--v-blunder);color:#fff}
+.vchip.FLAG_CORRECT{background:var(--v-flag-ok);color:#fff}
+.vchip.FLAG_WRONG{background:var(--v-flag-bad);color:#fff}
+.vchip.INVALID{background:var(--v-invalid)}
+.entry .reason{color:var(--ink-faint);font-size:13px;font-style:italic}
+
+/* telemetry */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--edge-lo)}
+.stat{background:var(--panel);padding:11px 12px}
+.stat .label{
+  font-size:10.5px;letter-spacing:0.13em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:5px;
+}
+.stat .value{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:700;font-size:25px;line-height:1;font-variant-numeric:tabular-nums;
+}
+.stat .value.warn{color:var(--v-avoidable)}
+.stat .value.good{color:var(--n2)}
+
+/* Tool selection. A tool the model never reached for reads red, which makes
+   "it had the solver and used the frontier list" legible without narration. */
+.tools-row{display:flex;gap:6px;flex-wrap:wrap;padding-top:2px}
+.tool-chip{
+  display:flex;align-items:center;gap:7px;
+  padding:5px 9px;background:var(--panel-2);box-shadow:var(--bevel-down);
+  font-size:12px;color:var(--ink-dim);
+}
+.tool-chip .n{
+  font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);
+  font-size:13px;
+}
+.tool-chip.best{box-shadow:var(--bevel-down),inset 0 0 0 1px var(--edge-hi)}
+.tool-chip.best .label{color:var(--ink)}
+.tool-chip.best.used .n{color:var(--n2)}
+.tool-chip.best.unused{background:#3A2126}
+.tool-chip.best.unused .n,.tool-chip.best.unused .label{color:var(--v-avoidable)}
+.tool-chip.active{outline:1px solid var(--n6);outline-offset:-1px}
+.race-grid .tool-chip{padding:3px 7px;font-size:11px}
+.race-grid .tool-chip .n{font-size:12px}
+
+/* ----------------------------------------------------- race mode boards */
+.race-grid{display:grid;gap:14px;min-height:0}
+.race-grid.n2{grid-template-columns:repeat(2,1fr)}
+.race-grid.n3{grid-template-columns:repeat(3,1fr)}
+.race-grid.n4{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr)}
+.race-grid .panel{gap:9px}
+.race-grid .model-name{font-size:16px}
+.race-grid .stat .value{font-size:18px}
+.race-grid .stats{grid-template-columns:repeat(3,1fr)}
+.race-grid .board{padding:5px}
+/* Race panels are wide and short, so stacking board over feed starves both.
+   Split them left and right and the board gets the full panel height. */
+.race-body{display:flex;gap:12px;flex:1;min-height:0;align-items:stretch}
+.race-body .board-wrap{flex:0 0 auto;aspect-ratio:1}
+.race-side{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0;justify-content:space-between}
+.mini-feed{display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.mini-feed .entry{grid-template-columns:60px 1fr;padding:6px 8px;gap:9px}
+.mini-feed .entry .k{font-size:10px}
+.mini-feed .entry .body{font-size:12px;line-height:1.4;max-height:3.6em;overflow:hidden}
+.mini-feed .vchip{font-size:10.5px;padding:1px 6px}
+.mini-feed .reason{font-size:11.5px}
+
+/* --------------------------------------------------------------- ribbon
+   The signature element. One chip per move, left to right, colored by
+   verdict. A wall of green with one red at the end is a whole run at a
+   glance, and two ribbons stacked is the entire thesis of the project. */
+.ribbons{display:flex;flex-direction:column;gap:7px;padding-top:12px;border-top:1px solid var(--edge-hi)}
+.ribbon-row{display:flex;align-items:center;gap:12px}
+.ribbon-name{
+  font-size:11.5px;letter-spacing:0.06em;color:var(--ink-dim);
+  width:210px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ribbon{display:flex;gap:2px;flex:1;height:17px;align-items:stretch}
+.chip{flex:1;min-width:2px;max-width:26px;background:var(--panel-2)}
+.chip.is-new{animation:pop 180ms ease-out}
+@keyframes pop{from{transform:scaleY(0.2)}to{transform:scaleY(1)}}
+.chip.SAFE_PROVEN{background:var(--v-safe)}
+.chip.GUESS_NECESSARY{background:var(--v-necessary)}
+.chip.GUESS_AVOIDABLE{background:var(--v-avoidable)}
+.chip.BLUNDER{background:var(--v-blunder)}
+.chip.FLAG_CORRECT{background:var(--v-flag-ok)}
+.chip.FLAG_WRONG{background:var(--v-flag-bad)}
+.chip.INVALID{background:var(--v-invalid)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding-top:9px}
+.legend span{font-size:11px;color:var(--ink-faint);display:flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;display:inline-block}
+
+.waiting{
+  display:grid;place-items:center;height:100%;color:var(--ink-faint);
+  font-size:14px;letter-spacing:0.06em;text-align:center;line-height:1.7;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand display">mine<span class="dot">·</span>harness</div>
+    <div class="run-title" id="run-title">waiting for a run</div>
+    <div class="spacer"></div>
+    <div class="replay-badge" id="replay" style="display:none"></div>
+    <div class="clock" id="clock">0.0s</div>
+  </header>
+  <main id="main" class="single">
+    <div class="waiting">
+      No run connected.<br>
+      Start one with <b>python stream.py --model llama3.2:3b --tier 2</b>
+    </div>
+  </main>
+  <div class="ribbons" id="ribbons"></div>
+</div>
+
+<script>
+const NUMS = {'1':'n1','2':'n2','3':'n3','4':'n4','5':'n5','6':'n6','7':'n7','8':'n8'};
+const ALARM = new Set(['GUESS_AVOIDABLE','BLUNDER']);
+const LEGEND = [
+  ['SAFE_PROVEN','took a proven cell'],
+  ['GUESS_NECESSARY','guessed, nothing was provable'],
+  ['GUESS_AVOIDABLE','guessed with a proven cell available'],
+  ['BLUNDER','opened a proven mine'],
+  ['FLAG_CORRECT','flagged a real mine'],
+  ['INVALID','illegal or unparseable move'],
+];
+
+let lastVersion = -1, lastAlarmKey = '';
+// Keys of feed entries and ribbon chips already on screen. Anything not in
+// here is new and gets the entrance animation; everything else stays put.
+let seenKeys = new Set();
+
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(text !== undefined) n.textContent = text;
+  return n;
+}
+
+function boardEl(p){
+  const wrap = el('div','board-wrap');
+  const b = el('div','board');
+  b.dataset.cols = p.width;
+  b.dataset.rows = p.height;
+  const safe = new Set((p.safe||[]).map(c=>c.join(',')));
+  const mines = new Set((p.mines||[]).map(c=>c.join(',')));
+  const hi = p.highlight ? p.highlight.join(',') : null;
+  for(let y=0;y<p.height;y++){
+    for(let x=0;x<p.width;x++){
+      const ch = p.board[y][x];
+      const key = x+','+y;
+      const c = el('div','cell');
+      if(ch === '.'){
+        if(safe.has(key)) c.classList.add('proven-safe');
+        else if(mines.has(key)) c.classList.add('proven-mine');
+        c.appendChild(el('span','ghost'));
+      } else if(ch === 'F'){
+        c.classList.add('flag'); c.textContent = 'F';
+      } else if(ch === '*'){
+        c.classList.add('revealed','boom'); c.textContent = '*';
+      } else if(ch === '_'){
+        c.classList.add('revealed');
+      } else {
+        c.classList.add('revealed', NUMS[ch]||''); c.textContent = ch;
+      }
+      if(hi === key) c.classList.add('picked');
+      b.appendChild(c);
+    }
+  }
+  wrap.appendChild(b);
+  return wrap;
+}
+
+function headEl(p){
+  const h = el('div','panel-head');
+  h.appendChild(el('div','model-name display', p.model));
+  h.appendChild(el('div','tier-chip t'+p.tier, 'T'+p.tier));
+  h.appendChild(el('div','seed','seed '+p.seed));
+  const st = p.status === 'playing' || p.status === 'waiting' ? 'playing' : p.status;
+  h.appendChild(el('div','status-chip '+st, st));
+  return h;
+}
+
+function statsEl(p, keys){
+  const s = p.stats || {};
+  const wrap = el('div','stats');
+  const defs = {
+    moves:['moves', s.moves ?? 0],
+    cleared:['cleared', s.cleared ?? s.cells_cleared ?? 0],
+    mines_remaining:['mines left', s.mines_remaining ?? p.mines_remaining ?? '-'],
+    tps:['tokens/sec', s.tps ?? '-'],
+    unused:['strongest unused',
+      s.strongest_unused === null || s.strongest_unused === undefined
+        ? '-' : Math.round(s.strongest_unused * 100) + '%'],
+    retries:['retries', s.retries ?? 0],
+    tokens:['tokens', s.tokens ?? s.completion_tokens ?? 0],
+    elapsed:['elapsed', (s.elapsed ?? 0)+'s'],
+  };
+  keys.forEach(k=>{
+    const [label, value] = defs[k];
+    const box = el('div','stat');
+    box.appendChild(el('div','label', label));
+    const v = el('div','value', String(value));
+    if(k === 'unused' && typeof s.strongest_unused === 'number'){
+      v.classList.add(s.strongest_unused > 0.5 ? 'warn' : 'good');
+    }
+    box.appendChild(v);
+    wrap.appendChild(box);
+  });
+  return wrap;
+}
+
+function entryEl(e, key){
+  {
+    const row = el('div','entry '+e.kind);
+    if(key){
+      row.dataset.key = key;
+      if(!seenKeys.has(key)) row.classList.add('is-new');
+    }
+    row.appendChild(el('div','k', e.kind));
+    const body = el('div','body');
+    if(e.kind === 'verdict'){
+      const line = el('div','verdict-line');
+      const cls = (e.meta && e.meta.classification) || 'INVALID';
+      line.appendChild(el('span','vchip '+cls, cls.replace(/_/g,' ')));
+      line.appendChild(el('span', null, e.text));
+      if(e.meta && e.meta.risk !== null && e.meta.risk !== undefined){
+        line.appendChild(el('span','reason','risk '+Number(e.meta.risk).toFixed(2)));
+      }
+      body.appendChild(line);
+      if(e.meta && e.meta.reason){
+        body.appendChild(el('div','reason','"'+e.meta.reason+'"'));
+      }
+      if(e.meta && e.meta.error){
+        body.appendChild(el('div','reason','error: '+e.meta.error));
+      }
+    } else if(e.kind === 'tool'){
+      const code = el('code', null, e.text);
+      body.appendChild(code);
+      if(e.meta && e.meta.result){
+        body.appendChild(el('div','reason', e.meta.result));
+      }
+    } else {
+      body.textContent = e.text;
+    }
+    row.appendChild(body);
+    return row;
+  }
+}
+
+function toolsEl(p){
+  const s = p.stats || {};
+  const listed = s.tools_listed || [];
+  if(!listed.length) return null;
+  const counts = s.tool_counts || {};
+  const best = new Set(s.strongest || []);
+  const active = new Set(s.last_move_tools || []);
+
+  const wrap = el('div','tools-row');
+  listed.forEach(name=>{
+    const n = counts[name] || 0;
+    const chip = el('div','tool-chip');
+    if(best.has(name)) chip.classList.add('best', n > 0 ? 'used' : 'unused');
+    if(active.has(name)) chip.classList.add('active');
+    chip.appendChild(el('span','label', name));
+    chip.appendChild(el('span','n', String(n)));
+    wrap.appendChild(chip);
+  });
+  return wrap;
+}
+
+function feedEl(p){
+  const panel = el('div','panel feed-panel');
+  panel.appendChild(el('div','section-label','decision feed'));
+  const f = el('div','feed');
+  (p.feed||[]).slice(-7).forEach((e, i)=>
+    f.appendChild(entryEl(e, p.id+'|f|'+e.t+'|'+e.kind+'|'+i)));
+  panel.appendChild(f);
+  return panel;
+}
+
+function miniFeedEl(p){
+  // In race mode the feed is the difference between watching four grids and
+  // watching four models think. Keep the last verdict plus whatever came
+  // right before it.
+  const wrap = el('div','mini-feed');
+  const items = (p.feed||[]).slice(-3);
+  items.forEach((e, i)=>
+    wrap.appendChild(entryEl(e, p.id+'|m|'+e.t+'|'+e.kind+'|'+i)));
+  return wrap;
+}
+
+function fitBoards(){
+  // Measure the space each board actually got, then size the cells to fill
+  // it. Guessing a cell size from the column count leaves half the frame
+  // empty, which is fatal at 1080p.
+  document.querySelectorAll('.board').forEach(b=>{
+    const wrap = b.parentElement;
+    const cols = +b.dataset.cols, rows = +b.dataset.rows;
+    const availW = wrap.clientWidth  - 22;
+    const availH = wrap.clientHeight - 22;
+    if(availW <= 0 || availH <= 0) return;
+    const size = Math.max(11, Math.min(68, Math.floor(Math.min(
+      (availW - (cols-1)*2) / cols,
+      (availH - (rows-1)*2) / rows
+    ))));
+    b.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
+    b.style.fontSize = Math.round(size*0.54)+'px';
+  });
+}
+
+function ribbonRow(p){
+  const row = el('div','ribbon-row');
+  row.appendChild(el('div','ribbon-name', p.model+'  T'+p.tier));
+  const r = el('div','ribbon');
+  (p.ribbon||[]).forEach((c, i)=>{
+    const key = p.id+'|r|'+i;
+    const chip = el('div','chip '+c);
+    chip.dataset.key = key;
+    if(!seenKeys.has(key)) chip.classList.add('is-new');
+    r.appendChild(chip);
+  });
+  row.appendChild(r);
+  return row;
+}
+
+function render(data){
+  const main = document.getElementById('main');
+  const panels = data.panels || [];
+  document.getElementById('clock').textContent = (data.elapsed ?? 0)+'s';
+  document.getElementById('run-title').textContent = data.title || '';
+
+  const rp = document.getElementById('replay');
+  if(data.replay){
+    rp.style.display = '';
+    rp.textContent = 'replay '+data.replay.frame+'/'+data.replay.total;
+  } else { rp.style.display = 'none'; }
+
+  if(!panels.length) return;
+
+  main.innerHTML = '';
+  main.className = panels.length === 1 ? 'single' : 'race';
+
+  if(panels.length === 1){
+    const p = panels[0];
+    const left = el('div','panel');
+    left.appendChild(headEl(p));
+    left.appendChild(boardEl(p));
+    main.appendChild(left);
+    const side = el('div','side');
+    side.appendChild(feedEl(p));
+    const tel = el('div','panel');
+    tel.appendChild(el('div','section-label','telemetry'));
+    tel.appendChild(statsEl(p, ['moves','cleared','unused','tps']));
+    const tools = toolsEl(p);
+    if(tools){
+      tel.appendChild(el('div','section-label','tool calls'));
+      tel.appendChild(tools);
+    }
+    side.appendChild(tel);
+    main.appendChild(side);
+  } else {
+    const grid = el('div','race-grid n'+Math.min(panels.length,4));
+    panels.forEach(p=>{
+      const box = el('div','panel');
+      box.appendChild(headEl(p));
+      const body = el('div','race-body');
+      body.appendChild(boardEl(p));
+      const side = el('div','race-side');
+      side.appendChild(miniFeedEl(p));
+      const rtools = toolsEl(p);
+      if(rtools) side.appendChild(rtools);
+      side.appendChild(statsEl(p, ['moves','cleared','unused']));
+      body.appendChild(side);
+      box.appendChild(body);
+      grid.appendChild(box);
+    });
+    main.appendChild(grid);
+  }
+
+  // Alarm fires once per new avoidable move, not on every poll.
+  const last = panels.map(p=>{
+    const r = p.ribbon||[];
+    return p.id+':'+r.length+':'+(r[r.length-1]||'');
+  }).join('|');
+  const anyAlarm = panels.some(p=>{
+    const r = p.ribbon||[];
+    return ALARM.has(r[r.length-1]);
+  });
+  if(anyAlarm && last !== lastAlarmKey){
+    main.classList.add('alarm');
+    setTimeout(()=>main.classList.remove('alarm'), 1700);
+  }
+  lastAlarmKey = last;
+
+  fitBoards();
+  requestAnimationFrame(fitBoards);
+
+  const rib = document.getElementById('ribbons');
+  rib.innerHTML = '';
+  panels.forEach(p=> rib.appendChild(ribbonRow(p)));
+  const lg = el('div','legend');
+  LEGEND.forEach(([cls,label])=>{
+    const s = el('span');
+    const i = el('i'); i.className = 'chip '+cls; i.style.animation='none';
+    s.appendChild(i); s.appendChild(document.createTextNode(label));
+    lg.appendChild(s);
+  });
+  rib.appendChild(lg);
+
+  // Everything on screen now counts as seen, so the next repaint animates
+  // only what arrived since.
+  seenKeys = new Set(
+    [...document.querySelectorAll('[data-key]')].map(n => n.dataset.key)
+  );
+}
+
+async function poll(){
+  try{
+    const r = await fetch('/state', {cache:'no-store'});
+    const d = await r.json();
+    const v = (d.version !== undefined) ? d.version : d.tick;
+    if(v !== lastVersion){ lastVersion = v; render(d); }
+  }catch(e){ /* server not up yet, keep polling */ }
+  setTimeout(poll, 250);
+}
+window.addEventListener('resize', fitBoards);
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fitBoards); }
+poll();
+</script>
+</body>
+</html>

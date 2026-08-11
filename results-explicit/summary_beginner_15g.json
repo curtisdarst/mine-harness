@@ -1,0 +1,26 @@
+[
+  {
+    "model": "llama3.2:3b",
+    "tier": 2,
+    "games": 15,
+    "win_rate": 0.0,
+    "stuck_rate": 0.26666666666666666,
+    "avoidable_loss_rate": 0.6,
+    "avoidable_share_of_losses": 1.0,
+    "determined_move_rate": 0.36363636363636365,
+    "invalid_rate": 0.33285714285714285,
+    "strongest_tool_unused": 0.9411542230060749,
+    "blunder_rate": 0.3333333333333333,
+    "no_tool_rate": 0.09972565157750343,
+    "avg_cells_cleared": 50.6,
+    "avg_moves": 35.333333333333336,
+    "avg_completion_tokens": 1453.2,
+    "tokens_per_win": 21798.0,
+    "avg_seconds": 174.33729796409608,
+    "tools": {
+      "list_frontier": 345,
+      "describe_cell": 21,
+      "solve_deterministic": 6
+    }
+  }
+]

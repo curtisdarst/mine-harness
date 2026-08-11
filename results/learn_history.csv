@@ -1,0 +1,4 @@
+iteration,accepted,rule,book_train,book_test,n_rules,candidate_coverage,novelty,seconds,reason
+1,False,,0.0,0.0,0,0.0,0.0,0.1,"unsound, 25 violation(s), first: position 0: claimed (8, 8) safe, but nothing on the board proved it"
+2,True,rule_1,0.4735,0.4736,1,0.4735,1.0,0.3,accepted
+3,False,,0.4735,0.4736,1,0.0329,0.0,0.2,sound but adds nothing new (novelty 0.0% below 1%)

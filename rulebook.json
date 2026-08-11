@@ -1,0 +1,12 @@
+[
+  {
+    "name": "rule_1",
+    "code": "def rule(view):\n    safe, mines = [], []\n    for con in view[\"constraints\"]:\n        cells = [tuple(c) for c in con[\"cells\"]]\n        if con[\"value\"] == 0:\n            safe.extend(cells)\n        elif con[\"value\"] == len(cells):\n            mines.extend(cells)\n    return {\"safe\": safe, \"mines\": mines}",
+    "coverage": 0.47347611202635914,
+    "novelty": 1.0,
+    "fire_rate": 1.0,
+    "iteration": 2,
+    "note": "",
+    "created": 1786395939.6908512
+  }
+]

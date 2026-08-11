@@ -1,0 +1,2 @@
+avg_cells_cleared,avg_completion_tokens,avg_moves,avg_seconds,avoidable_loss_rate,avoidable_share_of_losses,blunder_rate,determined_move_rate,games,invalid_rate,model,no_tool_rate,strongest_tool_unused,stuck_rate,tier,tokens_per_win,win_rate,tool_describe_cell,tool_list_frontier,tool_solve_deterministic
+50.333333333333336,753.5333333333333,19.2,81.41982425053915,0.9333333333333333,1.0,0.7333333333333333,0.15476190476190474,15,0.20238095238095238,llama3.2:3b,0.10713305898491084,0.9037037037037037,0.0,2,11303.0,0.0,19,82,3
