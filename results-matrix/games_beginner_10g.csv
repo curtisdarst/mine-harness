@@ -1,0 +1,81 @@
+BLUNDER,FLAG_CORRECT,FLAG_WRONG,GUESS_AVOIDABLE,INVALID,SAFE_PROVEN,avoidable_loss,cells_cleared,completion_tokens,determined_move_rate,invalid_rate,model,moves,no_tool_rate,result,retries,seconds,seed,strongest_tool_unused_rate,tier,tool_calls,tool_counts
+,,,,4,,False,59,385,,1.0,llama3.2:3b,4,1.0,stuck,12,44.55,0,,0,0,{}
+,,,,4,,False,61,386,,1.0,llama3.2:3b,4,1.0,stuck,12,38.6,1,,0,0,{}
+,,,1,,,True,55,74,0.0,0.0,llama3.2:3b,1,1.0,lost,2,7.25,2,,0,0,{}
+1,,,,2,,True,55,306,0.0,0.6667,llama3.2:3b,3,1.0,lost,9,29.23,3,,0,0,{}
+,,,,4,,False,41,411,,1.0,llama3.2:3b,4,1.0,stuck,12,39.0,4,,0,0,{}
+,,,1,,,True,57,50,0.0,0.0,llama3.2:3b,1,1.0,lost,1,4.97,5,,0,0,{}
+1,,,,,,True,47,88,0.0,0.0,llama3.2:3b,1,1.0,lost,3,9.56,6,,0,0,{}
+,,,,4,1,False,57,497,1.0,0.8,llama3.2:3b,5,1.0,stuck,15,48.08,7,,0,0,{}
+1,,,,,,True,24,24,0.0,0.0,llama3.2:3b,1,1.0,lost,0,2.47,8,,0,0,{}
+,,,,4,,False,41,393,,1.0,llama3.2:3b,4,1.0,stuck,12,38.51,9,,0,0,{}
+1,,,,,,True,60,119,0.0,0.0,llama3.2:3b,1,0.0,lost,2,16.94,0,0.0,1,2,"{'describe_cell': 1, 'list_frontier': 1}"
+1,,,,,,True,62,114,0.0,0.0,llama3.2:3b,1,0.0,lost,2,14.89,1,0.0,1,2,"{'describe_cell': 1, 'list_frontier': 1}"
+,,,1,3,,True,55,662,0.0,0.75,llama3.2:3b,4,0.0,lost,12,86.69,2,0.0,1,12,"{'describe_cell': 6, 'list_frontier': 6}"
+1,,1,,,,True,55,129,0.0,0.0,llama3.2:3b,2,0.0,lost,1,17.96,3,0.5,1,3,"{'list_frontier': 2, 'describe_cell': 1}"
+,,,,4,,False,41,655,,1.0,llama3.2:3b,4,0.0,stuck,12,88.73,4,0.0,1,14,"{'list_frontier': 10, 'describe_cell': 4}"
+1,,,4,7,1,True,62,1712,0.1667,0.5385,llama3.2:3b,13,0.0,lost,32,229.71,5,0.0769,1,30,"{'list_frontier': 19, 'describe_cell': 11}"
+1,,,,,,True,47,64,0.0,0.0,llama3.2:3b,1,0.0,lost,0,7.75,6,0.0,1,2,"{'list_frontier': 1, 'describe_cell': 1}"
+1,,,,3,,True,57,724,0.0,0.75,llama3.2:3b,4,0.0,lost,12,95.28,7,0.0,1,16,"{'list_frontier': 10, 'describe_cell': 6}"
+,,1,1,4,,False,24,752,0.0,0.6667,llama3.2:3b,6,0.0,stuck,12,102.64,8,0.0,1,17,"{'list_frontier': 12, 'describe_cell': 5}"
+1,,,,,,True,42,110,0.0,0.0,llama3.2:3b,1,0.0,lost,2,15.01,9,0.0,1,2,"{'list_frontier': 1, 'describe_cell': 1}"
+1,1,1,,,2,True,62,223,0.6667,0.0,llama3.2:3b,5,0.2,lost,0,28.06,0,0.6,2,6,"{'list_frontier': 4, 'solve_deterministic': 2}"
+1,,,,,3,True,65,323,0.75,0.0,llama3.2:3b,4,0.0,lost,2,42.51,1,0.25,2,9,"{'list_frontier': 4, 'describe_cell': 2, 'solve_deterministic': 3}"
+,,,,4,,False,54,693,,1.0,llama3.2:3b,4,0.0,stuck,12,98.67,2,1.0,2,17,"{'list_frontier': 14, 'describe_cell': 3}"
+1,2,2,1,6,3,True,59,1980,0.6,0.4,llama3.2:3b,15,0.0,lost,29,264.97,3,0.9333,2,45,"{'list_frontier': 38, 'describe_cell': 6, 'solve_deterministic': 1}"
+,,,,5,1,False,42,980,1.0,0.8333,llama3.2:3b,6,0.0,stuck,15,122.82,4,0.8333,2,23,"{'list_frontier': 18, 'describe_cell': 4, 'solve_deterministic': 1}"
+,,,,4,,False,56,672,,1.0,llama3.2:3b,4,0.0,stuck,12,86.57,5,1.0,2,15,"{'list_frontier': 12, 'describe_cell': 3}"
+1,,,,,,True,47,147,0.0,0.0,llama3.2:3b,1,0.0,lost,2,18.8,6,1.0,2,4,{'list_frontier': 4}
+1,1,2,,4,4,True,61,1635,0.8,0.3333,llama3.2:3b,12,0.0,lost,22,209.39,7,0.8333,2,41,"{'list_frontier': 35, 'solve_deterministic': 2, 'describe_cell': 4}"
+,,1,2,,,True,25,162,0.0,0.0,llama3.2:3b,3,0.0,lost,1,21.3,8,1.0,2,4,{'list_frontier': 4}
+1,,,,,,True,42,93,0.0,0.0,llama3.2:3b,1,0.0,lost,1,12.68,9,1.0,2,2,"{'list_frontier': 1, 'describe_cell': 1}"
+1,1,,,,5,True,69,379,0.8333,0.0,llama3.2:3b,7,0.0,lost,0,51.46,0,1.0,3,13,"{'list_frontier': 7, 'solve_deterministic': 6}"
+1,,,,,3,True,65,262,0.75,0.0,llama3.2:3b,4,0.0,lost,1,36.23,1,1.0,3,9,"{'list_frontier': 5, 'solve_deterministic': 4}"
+1,,,,,2,True,57,168,0.6667,0.0,llama3.2:3b,3,0.0,lost,0,23.46,2,1.0,3,6,"{'list_frontier': 3, 'solve_deterministic': 3}"
+1,,,,2,1,True,56,545,0.5,0.5,llama3.2:3b,4,0.0,lost,8,69.12,3,1.0,3,13,"{'list_frontier': 11, 'solve_deterministic': 2}"
+1,,,,,2,True,44,168,0.6667,0.0,llama3.2:3b,3,0.0,lost,0,23.02,4,1.0,3,6,"{'list_frontier': 3, 'solve_deterministic': 3}"
+,,,,4,,False,56,780,,1.0,llama3.2:3b,4,0.0,stuck,12,93.9,5,1.0,3,20,"{'list_frontier': 16, 'describe_cell': 4}"
+1,,,,,1,True,48,112,0.5,0.0,llama3.2:3b,2,0.0,lost,0,15.6,6,1.0,3,4,"{'list_frontier': 2, 'solve_deterministic': 2}"
+1,,,,,,True,57,56,0.0,0.0,llama3.2:3b,1,0.0,lost,0,7.75,7,1.0,3,2,"{'list_frontier': 1, 'solve_deterministic': 1}"
+1,,,1,,,True,25,112,0.0,0.0,llama3.2:3b,2,0.0,lost,0,15.59,8,1.0,3,4,"{'list_frontier': 2, 'solve_deterministic': 2}"
+1,,,,1,3,True,49,417,0.75,0.2,llama3.2:3b,5,0.0,lost,3,53.96,9,1.0,3,12,"{'list_frontier': 8, 'solve_deterministic': 3, 'describe_cell': 1}"
+,,,3,6,1,False,67,1036,0.25,0.6,qwen2.5:7b-instruct,10,1.0,stuck,30,110.66,0,,0,0,{}
+1,,,,,,True,62,77,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,2,7.78,1,,0,0,{}
+,,,,4,,False,54,412,,1.0,qwen2.5:7b-instruct,4,1.0,stuck,12,41.1,2,,0,0,{}
+1,,,1,1,,True,66,231,0.0,0.3333,qwen2.5:7b-instruct,3,1.0,lost,6,23.16,3,,0,0,{}
+1,,,,,,True,42,103,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,3,10.39,4,,0,0,{}
+1,,,,1,,True,57,154,0.0,0.5,qwen2.5:7b-instruct,2,1.0,lost,4,15.41,5,,0,0,{}
+1,,,,,,True,47,77,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,2,7.82,6,,0,0,{}
+,,,,4,,False,56,412,,1.0,qwen2.5:7b-instruct,4,1.0,stuck,12,41.12,7,,0,0,{}
+1,,,,,,True,24,103,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,3,10.37,8,,0,0,{}
+,,,2,2,,True,43,390,0.0,0.5,qwen2.5:7b-instruct,4,1.0,lost,11,38.75,9,,0,0,{}
+1,,,,,,True,60,25,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,0,2.63,0,1.0,1,0,{}
+1,,,,,,True,62,80,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,2,7.9,1,1.0,1,0,{}
+,,,,4,,False,54,418,,1.0,qwen2.5:7b-instruct,4,1.0,stuck,12,41.84,2,1.0,1,0,{}
+,,,1,4,,False,65,499,0.0,0.8,qwen2.5:7b-instruct,5,1.0,stuck,14,49.35,3,1.0,1,0,{}
+1,,,,,,True,42,76,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,2,8.0,4,1.0,1,0,{}
+1,,,,,,True,57,48,0.0,0.0,qwen2.5:7b-instruct,1,0.0,lost,0,5.28,5,1.0,1,1,{'describe_cell': 1}
+,,,2,1,1,True,49,254,0.3333,0.25,qwen2.5:7b-instruct,4,1.0,lost,6,25.67,6,1.0,1,0,{}
+,1,,,4,1,False,57,574,1.0,0.6667,qwen2.5:7b-instruct,6,1.0,stuck,16,56.49,7,1.0,1,0,{}
+1,,,1,3,,True,25,519,0.0,0.6,qwen2.5:7b-instruct,5,1.0,lost,15,51.21,8,1.0,1,0,{}
+,,,,4,,False,41,411,,1.0,qwen2.5:7b-instruct,4,1.0,stuck,12,40.91,9,1.0,1,0,{}
+1,,,,,,True,60,26,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,0,2.66,0,1.0,2,0,{}
+1,,,,,,True,62,104,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,3,10.48,1,1.0,2,0,{}
+,,,,4,,False,54,427,,1.0,qwen2.5:7b-instruct,4,1.0,stuck,12,41.67,2,1.0,2,0,{}
+1,,,,,1,True,56,78,0.5,0.0,qwen2.5:7b-instruct,2,1.0,lost,1,7.93,3,1.0,2,0,{}
+1,,,,1,,True,42,183,0.0,0.5,qwen2.5:7b-instruct,2,1.0,lost,5,18.31,4,1.0,2,0,{}
+1,,,,,,True,57,51,0.0,0.0,qwen2.5:7b-instruct,1,0.0,lost,0,5.23,5,1.0,2,1,{'describe_cell': 1}
+1,,,3,1,,True,50,428,0.0,0.2,qwen2.5:7b-instruct,5,1.0,lost,11,41.09,6,1.0,2,0,{}
+,,,,6,2,False,58,787,1.0,0.75,qwen2.5:7b-instruct,8,1.0,stuck,22,78.47,7,1.0,2,0,{}
+1,,,,,,True,24,77,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,2,7.89,8,1.0,2,0,{}
+,,,,4,,False,41,430,,1.0,qwen2.5:7b-instruct,4,1.0,stuck,12,41.34,9,1.0,2,0,{}
+,,,,4,,False,59,427,,1.0,qwen2.5:7b-instruct,4,1.0,stuck,12,41.56,0,1.0,3,0,{}
+,,,,4,1,False,62,482,1.0,0.8,qwen2.5:7b-instruct,5,1.0,stuck,13,46.3,1,1.0,3,0,{}
+,,,,4,,False,54,431,,1.0,qwen2.5:7b-instruct,4,1.0,stuck,12,41.1,2,1.0,3,0,{}
+1,,,,3,2,True,66,473,0.6667,0.5,qwen2.5:7b-instruct,6,1.0,lost,12,46.2,3,1.0,3,0,{}
+1,,,,,,True,42,54,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,1,5.29,4,1.0,3,0,{}
+1,,,,,,True,57,26,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,0,2.66,5,1.0,3,0,{}
+,,1,,8,3,False,53,1110,1.0,0.6667,qwen2.5:7b-instruct,12,1.0,stuck,30,107.32,6,1.0,3,0,{}
+1,,,,,,True,57,78,0.0,0.0,qwen2.5:7b-instruct,1,1.0,lost,2,7.75,7,1.0,3,0,{}
+1,,,,,1,True,25,82,0.5,0.0,qwen2.5:7b-instruct,2,1.0,lost,1,7.83,8,1.0,3,0,{}
+,,,,4,,False,41,424,,1.0,qwen2.5:7b-instruct,4,1.0,stuck,12,40.83,9,1.0,3,0,{}

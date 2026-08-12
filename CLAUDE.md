@@ -57,7 +57,7 @@ Real, reproducible, safe to quote:
 | Claim | Value | From |
 |---|---|---|
 | Solver soundness | 0 errors in 66,620 proven cells | `test_solver.py` |
-| Solver calibration at 50% risk | mines 51.2% of the time, n=84 | `test_solver.py` |
+| Solver calibration at 50% risk | mines 66.7% of the time, n=27 | `test_solver.py` |
 | Solver win rate, beginner | 92–96% | `benchmark.py` |
 | Solver win rate, intermediate | 81.5% | `test_baseline` |
 | Random agent | 0% win, 96–98% avoidable loss | `benchmark.py` |
@@ -81,7 +81,29 @@ Real, reproducible, safe to quote:
 
 That last block is the most interesting finding in the project: **coverage counts cells, but a game needs one determined move at a time.** 79% cell coverage cost zero games. Cell coverage was the wrong metric by two orders of magnitude.
 
-**Nothing has been run against a real LLM yet.** Both video scripts are full of `[FILL]` slots.
+**Tool-order A/B**, `llama3.2:3b` tier 2, 15 games each, default vs `strongest-first`:
+
+| Claim | Default order | Strongest-first |
+|---|---|---|
+| Win rate | 0% | 0% |
+| `strongest_tool_unused` | 90% | 65% |
+| `determined_move_rate` | 15% | 39% |
+| `blunder_rate` | 73% | 60% |
+
+Win rate does not move on reordering alone, so the tier win-rate numbers below carry no list-position caveat. Tool-selection and blunder-rate numbers do: putting the strongest tool first roughly quintuples how often the model reaches for it.
+
+**First results against a real LLM**, `benchmark.py` overnight matrix, `--out results-matrix` / `results-matrix-14b`, 10 games/cell, default tool order:
+
+| Claim | Value |
+|---|---|
+| `llama3.2:3b` win rate, tiers 0–3 | 0% (0/40 games) |
+| `qwen2.5:7b-instruct` win rate, tiers 0–3 | 0% (0/40 games) |
+| `qwen2.5:14b` win rate, tier 0 (no tools) | 0% |
+| `qwen2.5:14b` win rate, tier 2 (proof tools) | 30% (3/10 games) |
+
+The tier 0 → tier 2 jump for `qwen2.5:14b` is the first tier jump this project has produced from a real model: `invalid_rate` and `stuck_rate` both drop to 0%, `strongest_tool_unused` drops to 0%, `determined_move_rate` rises to 94%. Neither smaller model won a single game at any tier. n=10 per cell, roughly ±15 points of noise on a win rate; say "ten seeds" on camera. This complicates the project's headline claim more than it confirms it: the proof tool alone did not lift the 3B or 7B model to a single win, only the 14B model converted it into wins. Worth addressing directly on camera rather than around.
+
+Both video scripts are still full of `[FILL]` slots.
 
 ## Failure modes observed live
 
@@ -93,24 +115,13 @@ Three distinct ones, from `llama3.2:3b` at tier 2, each separately measurable:
 
 ## Next steps, in order
 
-**0. Verify the tree.** Files were downloaded flat at one point and `positions.py` was silently missing. Confirm every module in the layout above exists and imports. Run `python test_solver.py` and `python test_gate.py`; both should pass with no model running.
+Done: tree verified, `--resume` added to `benchmark.py` (per-game checkpointing, `checkpoint_<model>_t<tier>_<difficulty>_<order>_<output>.jsonl` in `--out`), the tool-order A/B, and the overnight matrix. Results for all four are in Measured results above.
 
-**1. Add `--resume` to `benchmark.py`.** It writes its CSV only at the end, so a crash at hour six of an overnight run loses everything. Needs per-game checkpointing and a flag to skip completed cells. Do this before step 3.
+**1. Fill the episode 1 script.** `multistep-video-script.md`, which has a table mapping every `[FILL]` slot. The 3B/7B-vs-14B result complicates the "harness over size" thesis; the script needs to address that rather than smooth over it.
 
-**2. Run the tool-order A/B.** 15 games each:
-```
-python benchmark.py --models llama3.2:3b --tiers 2 --games 15
-python benchmark.py --models llama3.2:3b --tiers 2 --games 15 --tool-order strongest-first --out results-reordered
-```
-If the win rate moves on reordering alone, every tier number carries a list-position caveat. This determines whether step 3 means anything.
+**2. Run real rule induction.** `python induce.py --model qwen2.5:7b-instruct-q4_K_M --iterations 20`. Open question worth answering on camera: does any local model derive component enumeration? Prediction is no.
 
-**3. The overnight matrix.** Roughly 4 min/game on an RTX 5060 8GB. Budget ~8 hours for 10 games per cell: `llama3.2:3b` and `qwen2.5:7b` across tiers 0–3, plus `qwen2.5:14b` at tiers 0 and 2 only. Ten seeds gives about ±15 points on a win rate, enough to show a tier jump. Say "ten seeds" on camera.
-
-**4. Fill the episode 1 script.** `multistep-video-script.md`, which has a table mapping every `[FILL]` slot.
-
-**5. Run real rule induction.** `python induce.py --model qwen2.5:7b-instruct-q4_K_M --iterations 20`. Open question worth answering on camera: does any local model derive component enumeration? Prediction is no.
-
-**6. Build a visual layer for the induction loop.** It currently has none, only a CSV and terminal output. Episode 2's centerpiece chart (coverage climbing as rules are accepted, candidate code streaming in, gate verdicts) is not filmable yet. This is the largest remaining build.
+**3. Build a visual layer for the induction loop.** It currently has none, only a CSV and terminal output. Episode 2's centerpiece chart (coverage climbing as rules are accepted, candidate code streaming in, gate verdicts) is not filmable yet. This is the largest remaining build.
 
 ## Hardware constraints
 

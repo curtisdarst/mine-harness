@@ -1,0 +1,48 @@
+[
+  {
+    "model": "qwen2.5:14b",
+    "tier": 0,
+    "games": 10,
+    "win_rate": 0.0,
+    "stuck_rate": 0.3,
+    "abandoned_rate": 0.0,
+    "avoidable_loss_rate": 0.7,
+    "avoidable_share_of_losses": 1.0,
+    "determined_move_rate": 0.15555555555555556,
+    "invalid_rate": 0.33151,
+    "strongest_tool_unused": NaN,
+    "blunder_rate": 0.6,
+    "no_tool_rate": 1.0,
+    "avg_cells_cleared": 51.9,
+    "avg_moves": 4.1,
+    "avg_completion_tokens": 390.6,
+    "tokens_per_win": 3906.0,
+    "avg_seconds": 86.22,
+    "tools": {}
+  },
+  {
+    "model": "qwen2.5:14b",
+    "tier": 2,
+    "games": 10,
+    "win_rate": 0.3,
+    "stuck_rate": 0.0,
+    "abandoned_rate": 0.0,
+    "avoidable_loss_rate": 0.7,
+    "avoidable_share_of_losses": 1.0,
+    "determined_move_rate": 0.94002,
+    "invalid_rate": 0.0,
+    "strongest_tool_unused": 0.0,
+    "blunder_rate": 0.7,
+    "no_tool_rate": 0.0,
+    "avg_cells_cleared": 68.7,
+    "avg_moves": 13.4,
+    "avg_completion_tokens": 701.0,
+    "tokens_per_win": 2336.6666666666665,
+    "avg_seconds": 180.606,
+    "tools": {
+      "solve_deterministic": 143,
+      "list_frontier": 45,
+      "describe_cell": 8
+    }
+  }
+]
